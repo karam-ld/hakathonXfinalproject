@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ledger Invaders — Protect the Chain</title>
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Orbitron:wght@400;700;900&display=swap');
+
+  :root {
+    --bg:        #0a0a0f;
+    --accent:    #6c5ce7;
+    --ledger:    #00e5ff;
+    --nft-pink:  #ff6b81;
+    --nft-gold:  #ffc312;
+    --scam-red:  #ff3838;
+    --text:      #e0e0e0;
+    --dim:       #555;
+  }
+
+  html, body {
+    width: 100%; height: 100%;
+    background: var(--bg);
+    overflow: hidden;
+    font-family: 'Orbitron', monospace;
+    color: var(--text);
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  #game-wrapper {
+    position: relative;
+    width: 800px; height: 600px;
+    border: 2px solid var(--accent);
+    border-radius: 6px;
+    box-shadow: 0 0 30px rgba(108,92,231,.3), inset 0 0 60px rgba(0,0,0,.8);
+  }
+
+  canvas { display: block; width: 100%; height: 100%; border-radius: 4px; image-rendering: pixelated; }
+
+  #hud {
+    position: absolute; top: 0; left: 0; right: 0;
+    display: flex; justify-content: space-between;
+    padding: 12px 20px;
+    font-family: 'Press Start 2P', monospace; font-size: 10px;
+    pointer-events: none; text-shadow: 0 0 6px var(--ledger); z-index: 2;
+  }
+  #hud span { color: var(--ledger); }
+
+  .overlay {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: rgba(10,10,15,.94); z-index: 10; transition: opacity .4s;
+  }
+  .overlay.hidden { opacity: 0; pointer-events: none; }
+  .overlay h1 {
+    font-family: 'Press Start 2P', monospace; font-size: 26px;
+    color: var(--ledger); text-shadow: 0 0 20px var(--ledger); margin-bottom: 10px;
+  }
+  .overlay h2 {
+    font-family: 'Press Start 2P', monospace; font-size: 13px;
+    color: var(--nft-gold); margin-bottom: 20px;
+  }
+  .overlay p { font-size: 11px; color: var(--dim); margin-top: 5px; line-height: 1.6; }
+  .overlay .prompt {
+    font-family: 'Press Start 2P', monospace; font-size: 10px;
+    color: var(--text); animation: blink 1s steps(2) infinite; margin-top: 30px;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  .lb-table {
+    margin-top: 16px; border-collapse: collapse;
+    font-family: 'Press Start 2P', monospace; font-size: 8px;
+  }
+  .lb-table th {
+    color: var(--ledger); padding: 4px 12px; border-bottom: 1px solid #333;
+    text-align: left;
+  }
+  .lb-table td { padding: 3px 12px; color: var(--dim); }
+  .lb-table tr.you td { color: var(--nft-gold); }
+
+  .xp-badge {
+    display: inline-block; margin-top: 12px; padding: 6px 16px;
+    background: linear-gradient(135deg, #6c5ce7, #00e5ff);
+    border-radius: 20px;
+    font-family: 'Press Start 2P', monospace; font-size: 10px;
+    color: #fff; text-shadow: 0 0 8px rgba(0,0,0,.6);
+  }
+</style>
+</head>
+<body>
+
+<div id="game-wrapper">
+  <canvas id="c"></canvas>
+
+  <div id="hud">
+    <div>SCORE <span id="hud-score">0</span></div>
+    <div>WAVE <span id="hud-wave">1</span></div>
+    <div>LIVES <span id="hud-lives">3</span></div>
+  </div>
+
+  <!-- Start Screen -->
+  <div class="overlay" id="screen-start">
+    <h1>LEDGER INVADERS</h1>
+    <h2>Protect the Chain</h2>
+    <p>← → to move &nbsp;|&nbsp; SPACE to fire Nano X</p>
+    <p>Destroy the rogue pixels before they drain your wallet!</p>
+    <div class="prompt">PRESS ENTER TO START</div>
+  </div>
+
+  <!-- Level Transition -->
+  <div class="overlay hidden" id="screen-level">
+    <h1 id="level-title">WAVE 2</h1>
+    <h2 id="level-sub">Enemies incoming…</h2>
+    <p id="level-fact"></p>
+    <div class="prompt">PRESS ENTER TO CONTINUE</div>
+  </div>
+
+  <!-- Game Over -->
+  <div class="overlay hidden" id="screen-over">
+    <h1 id="over-title">GAME OVER</h1>
+    <h2 id="over-score">SCORE: 0</h2>
+    <div id="xp-reward"></div>
+    <div id="leaderboard-container"></div>
+    <div class="prompt">PRESS ENTER TO RESTART</div>
+  </div>
+</div>
+
+<script>
+/* ================================================================
+   LEDGER INVADERS v2
+   Ledger Pixel enemies · Ledger Capsule shooter · Leaderboard · XP
+   ================================================================ */
+
+const canvas = document.getElementById('c');
+const ctx    = canvas.getContext('2d');
+const W = canvas.width  = 800;
+const H = canvas.height = 600;
+
+const hudScore    = document.getElementById('hud-score');
+const hudWave     = document.getElementById('hud-wave');
+const hudLives    = document.getElementById('hud-lives');
+const screenStart = document.getElementById('screen-start');
+const screenLevel = document.getElementById('screen-level');
+const screenOver  = document.getElementById('screen-over');
+
+let state = 'start';
+let score = 0, wave = 1, lives = 3;
+
+const keys = {};
+document.addEventListener('keydown', e => {
+  keys[e.code] = true;
+  if (e.code === 'Enter') {
+    if (state === 'start')                startGame();
+    else if (state === 'levelTransition') resumeFromLevel();
+    else if (state === 'over')            restartGame();
+  }
+});
+document.addEventListener('keyup', e => keys[e.code] = false);
+
+// ── Audio ───────────────────────────────────────────────
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx;
+function ensureAudio() { if (!audioCtx) audioCtx = new AudioCtx(); }
+function beep(freq, dur = .08, type = 'square') {
+  ensureAudio();
+  const o = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(.12, audioCtx.currentTime);
+  g.gain.exponentialRampToValueAtTime(.001, audioCtx.currentTime + dur);
+  o.connect(g).connect(audioCtx.destination);
+  o.start(); o.stop(audioCtx.currentTime + dur);
+}
+
+// ── Starfield ───────────────────────────────────────────
+const stars = Array.from({ length: 140 }, () => ({
+  x: Math.random() * W, y: Math.random() * H,
+  s: Math.random() * 1.8 + .4, speed: Math.random() * .3 + .08,
+}));
+function updateStars() {
+  for (const s of stars) { s.y += s.speed; if (s.y > H) { s.y = 0; s.x = Math.random() * W; } }
+}
+function drawStars() {
+  for (const s of stars) {
+    ctx.globalAlpha = 0.35 + s.s * 0.3;
+    ctx.fillStyle = '#fff'; ctx.fillRect(s.x, s.y, s.s, s.s);
+  }
+  ctx.globalAlpha = 1;
+}
+
+/* ═══════════════════════════════════════════════════════
+   LEDGER PIXELS — Monochrome pixel-art icons on silver tiles
+   Inspired by Ledger's pixel icon collection:
+     0: Star / Sparkle       4: Dog Face
+     1: Globe / World        5: Beer Mug
+     2: Cat                  6: Crown
+     3: Cherry               7: Ice Cream
+   ═══════════════════════════════════════════════════════ */
+
+const _ = null;
+const B = '#2d2d2d'; // dark pixel colour (matching Ledger style)
+
+const PIXEL_SPRITES = [
+  // ── 0: Star / Sparkle ──
+  { grid: [
+    [_,_,_,_,_,B,_,_,_,_,_,_],
+    [_,_,_,_,_,B,_,_,_,_,_,_],
+    [_,_,_,_,B,B,B,_,_,_,_,_],
+    [_,_,B,B,B,B,B,B,B,_,_,_],
+    [B,B,B,B,B,B,B,B,B,B,B,_],
+    [_,_,_,B,B,B,B,B,_,_,_,_],
+    [_,_,_,B,B,_,B,B,_,_,_,_],
+    [_,_,B,B,_,_,_,B,B,_,_,_],
+    [_,_,B,_,_,_,_,_,B,_,_,_],
+    [_,B,B,_,_,_,_,_,B,B,_,_],
+    [_,B,_,_,_,_,_,_,_,B,_,_],
+    [_,_,_,_,_,_,_,_,_,_,_,_],
+  ]},
+
+  // ── 1: Globe / World ──
+  { grid: [
+    [_,_,_,B,B,B,B,B,_,_,_,_],
+    [_,_,B,_,_,B,_,_,B,_,_,_],
+    [_,B,_,_,_,B,_,_,_,B,_,_],
+    [B,_,_,_,B,_,B,_,_,_,B,_],
+    [B,B,B,B,B,B,B,B,B,B,B,_],
+    [B,_,_,B,_,_,_,B,_,_,B,_],
+    [B,_,_,_,B,_,B,_,_,_,B,_],
+    [_,B,_,_,_,B,_,_,_,B,_,_],
+    [_,_,B,_,_,B,_,_,B,_,_,_],
+    [_,_,_,B,B,B,B,B,_,_,_,_],
+    [_,_,_,_,_,_,_,_,_,_,_,_],
+    [_,_,_,_,_,_,_,_,_,_,_,_],
+  ]},
+
+  // ── 2: Cat ──
+  { grid: [
+    [_,B,_,_,_,_,_,_,_,B,_,_],
+    [_,B,B,_,_,_,_,_,B,B,_,_],
+    [_,B,_,B,_,_,_,B,_,B,_,_],
+    [_,B,_,_,B,B,B,_,_,B,_,_],
+    [_,B,_,B,_,_,_,B,_,B,_,_],
+    [_,B,_,_,_,_,_,_,_,B,_,_],
+    [_,B,_,_,B,_,B,_,_,B,_,_],
+    [_,B,_,_,_,_,_,_,_,B,_,_],
+    [_,_,B,_,_,B,_,_,B,_,_,_],
+    [_,_,_,B,_,_,_,B,_,_,_,_],
+    [_,_,_,_,B,B,B,_,_,_,_,_],
+    [_,_,_,_,_,_,_,_,_,_,_,_],
+  ]},
+
+  // ── 3: Cherry ──
+  { grid: [
+    [_,_,_,_,_,_,_,B,B,_,_,_],
+    [_,_,_,_,_,_,B,_,_,_,_,_],
+    [_,_,_,_,_,B,_,_,_,_,_,_],
+    [_,_,_,_,B,_,B,_,_,_,_,_],
+    [_,_,_,B,_,_,_,B,_,_,_,_],
+    [_,_,B,B,B,_,B,B,B,_,_,_],
+    [_,B,B,B,B,_,B,B,B,B,_,_],
+    [_,B,B,_,B,_,B,_,B,B,_,_],
+    [_,B,B,B,B,_,B,B,B,B,_,_],
+    [_,_,B,B,B,_,_,B,B,_,_,_],
+    [_,_,_,_,_,_,_,_,_,_,_,_],
+    [_,_,_,_,_,_,_,_,_,_,_,_],
+  ]},
+
+  // ── 4: Dog / Bunny Face ──
+  { grid: [
+    [_,B,B,_,_,_,_,_,B,B,_,_],
+    [B,_,_,B,_,_,_,B,_,_,B,_],
+    [B,_,_,B,_,_,_,B,_,_,B,_],
+    [B,_,_,B,_,_,_,B,_,_,B,_],
+    [_,B,B,B,B,B,B,B,B,B,_,_],
+    [_,B,_,_,_,_,_,_,_,B,_,_],
+    [_,B,_,B,_,_,_,B,_,B,_,_],
+    [_,B,_,_,_,B,_,_,_,B,_,_],
+    [_,B,_,_,_,_,_,_,_,B,_,_],
+    [_,_,B,_,_,_,_,_,B,_,_,_],
+    [_,_,_,B,B,B,B,B,_,_,_,_],
+    [_,_,_,_,_,_,_,_,_,_,_,_],
+  ]},
+
+  // ── 5: Beer Mug ──
+  { grid: [
+    [_,_,B,B,B,B,B,B,_,_,_,_],
+    [_,_,B,_,B,_,B,B,_,_,_,_],
+    [_,_,B,B,_,B,_,B,B,B,_,_],
+    [_,_,B,_,B,_,B,B,_,B,_,_],
+    [_,_,B,B,_,B,_,B,_,B,_,_],
+    [_,_,B,_,B,_,B,B,_,B,_,_],
+    [_,_,B,B,_,B,_,B,B,B,_,_],
+    [_,_,B,_,B,_,B,B,_,_,_,_],
+    [_,_,B,B,B,B,B,B,_,_,_,_],
+    [_,B,B,B,B,B,B,B,B,_,_,_],
+    [_,_,_,_,_,_,_,_,_,_,_,_],
+    [_,_,_,_,_,_,_,_,_,_,_,_],
+  ]},
+
+  // ── 6: Crown ──
+  { grid: [
+    [_,_,_,_,_,_,_,_,_,_,_,_],
+    [_,_,_,_,_,_,_,_,_,_,_,_],
+    [_,B,_,_,_,B,_,_,_,B,_,_],
+    [_,B,B,_,_,B,_,_,B,B,_,_],
+    [_,B,_,B,_,B,_,B,_,B,_,_],
+    [_,B,_,_,B,B,B,_,_,B,_,_],
+    [_,B,_,_,_,B,_,_,_,B,_,_],
+    [_,B,_,_,_,_,_,_,_,B,_,_],
+    [_,B,B,B,B,B,B,B,B,B,_,_],
+    [_,B,B,B,B,B,B,B,B,B,_,_],
+    [_,_,_,_,_,_,_,_,_,_,_,_],
+    [_,_,_,_,_,_,_,_,_,_,_,_],
+  ]},
+
+  // ── 7: Ice Cream Cone ──
+  { grid: [
+    [_,_,_,_,B,B,B,_,_,_,_,_],
+    [_,_,_,B,B,B,B,B,_,_,_,_],
+    [_,_,B,B,_,B,_,B,B,_,_,_],
+    [_,_,B,B,B,B,B,B,B,_,_,_],
+    [_,_,_,B,_,B,_,B,_,_,_,_],
+    [_,_,_,B,B,B,B,B,_,_,_,_],
+    [_,_,_,_,B,B,B,_,_,_,_,_],
+    [_,_,_,_,B,B,B,_,_,_,_,_],
+    [_,_,_,_,_,B,_,_,_,_,_,_],
+    [_,_,_,_,_,B,_,_,_,_,_,_],
+    [_,_,_,_,_,B,_,_,_,_,_,_],
+    [_,_,_,_,_,_,_,_,_,_,_,_],
+  ]},
+];
+
+/* Pre-render sprites — silver rounded-square tiles with dark pixel art */
+const PIXEL_CANVASES = [];
+const PSZ = 12, PXS = 3; // 12 cells × 3px = 36px sprite
+
+function prerenderPixels() {
+  for (const icon of PIXEL_SPRITES) {
+    const sz = PSZ * PXS;
+    const oc = document.createElement('canvas');
+    oc.width = sz; oc.height = sz;
+    const ox = oc.getContext('2d');
+
+    // Rounded silver tile background
+    const tileGrad = ox.createLinearGradient(0, 0, sz, sz);
+    tileGrad.addColorStop(0, '#d8d8dc');
+    tileGrad.addColorStop(0.4, '#e8e8ec');
+    tileGrad.addColorStop(1, '#c8c8cc');
+    ox.fillStyle = tileGrad;
+    ox.beginPath();
+    ox.roundRect(0, 0, sz, sz, 6);
+    ox.fill();
+
+    // Subtle inner border
+    ox.strokeStyle = 'rgba(255,255,255,.4)';
+    ox.lineWidth = 1;
+    ox.beginPath();
+    ox.roundRect(1, 1, sz - 2, sz - 2, 5);
+    ox.stroke();
+
+    // Pixel art
+    for (let r = 0; r < PSZ; r++) {
+      for (let c = 0; c < PSZ; c++) {
+        const clr = icon.grid[r][c];
+        if (clr) {
+          ox.fillStyle = clr;
+          ox.fillRect(c * PXS, r * PXS, PXS, PXS);
+        }
+      }
+    }
+    PIXEL_CANVASES.push(oc);
+  }
+}
+prerenderPixels();
+
+/* ═══════════════════════════════════════════════════════
+   PLAYER — Ledger Capsule Device
+   Cylindrical body with USB-C top and screw-cap ring
+   ═══════════════════════════════════════════════════════ */
+const player = {
+  x: W / 2, y: H - 52, w: 56, h: 50,
+  speed: 5, cooldown: 0, invincible: 0,
+};
+
+function updatePlayer() {
+  if (keys['ArrowLeft']  || keys['KeyA']) player.x -= player.speed;
+  if (keys['ArrowRight'] || keys['KeyD']) player.x += player.speed;
+  player.x = Math.max(30, Math.min(W - 30, player.x));
+  if (player.cooldown > 0) player.cooldown--;
+  if (player.invincible > 0) player.invincible--;
+  if (keys['Space'] && player.cooldown === 0) {
+    fireNanoX(player.x, player.y - 30);
+    player.cooldown = 26;
+    beep(880, .06);
+  }
+}
+
+function drawPlayer() {
+  if (player.invincible > 0 && Math.floor(player.invincible / 4) % 2) return;
+  const px = player.x, py = player.y;
+  ctx.save();
+
+  // ── Capsule body (cylinder) ──
+  const bw = 22, bh = 40;
+  const bx = px - bw / 2, by = py - bh / 2 + 6;
+
+  // Body gradient
+  const bg = ctx.createLinearGradient(bx, by, bx + bw, by);
+  bg.addColorStop(0, '#222226');
+  bg.addColorStop(0.25, '#38383e');
+  bg.addColorStop(0.55, '#3e3e44');
+  bg.addColorStop(0.8, '#333338');
+  bg.addColorStop(1, '#1e1e22');
+  ctx.fillStyle = bg;
+  ctx.beginPath();
+  ctx.roundRect(bx, by, bw, bh, [4, 4, 11, 11]);
+  ctx.fill();
+
+  // Subtle edge highlight
+  ctx.strokeStyle = 'rgba(255,255,255,.07)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.roundRect(bx + 1, by + 1, bw - 2, bh - 2, [3, 3, 10, 10]);
+  ctx.stroke();
+
+  // ── USB-C connector ──
+  ctx.fillStyle = '#7a7a84';
+  ctx.beginPath();
+  ctx.roundRect(px - 5, by - 3, 10, 5, 1.5);
+  ctx.fill();
+  ctx.fillStyle = '#50505a';
+  ctx.fillRect(px - 3, by - 2, 6, 3);
+
+  // ── Ledger logo brackets  ⌐ … ¬  ──
+  ctx.strokeStyle = '#999';
+  ctx.lineWidth = 0.8;
+  // Top-left bracket
+  ctx.beginPath();
+  ctx.moveTo(px - 6, py + 4);
+  ctx.lineTo(px - 6, py - 2);
+  ctx.lineTo(px - 2, py - 2);
+  ctx.stroke();
+  // Bottom-right bracket
+  ctx.beginPath();
+  ctx.moveTo(px + 2, py + 12);
+  ctx.lineTo(px + 6, py + 12);
+  ctx.lineTo(px + 6, py + 6);
+  ctx.stroke();
+
+  // "LEDGER" text (vertical)
+  ctx.save();
+  ctx.translate(px, py + 6);
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillStyle = '#aaa';
+  ctx.font = 'bold 4.5px Orbitron, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('LEDGER', 0, 0.5);
+  ctx.restore();
+
+  // ── Screw-cap with loop handle ──
+  const capY = by - 15;
+  // Threads
+  ctx.fillStyle = '#2a2a2e';
+  for (let i = 0; i < 3; i++) ctx.fillRect(px - 9, capY + 11 + i * 2.2, 18, 1);
+  // Cap body
+  const cg = ctx.createLinearGradient(px - 10, capY + 6, px + 10, capY + 6);
+  cg.addColorStop(0, '#28282e');
+  cg.addColorStop(0.5, '#3c3c44');
+  cg.addColorStop(1, '#28282e');
+  ctx.fillStyle = cg;
+  ctx.beginPath();
+  ctx.roundRect(px - 10, capY + 6, 20, 12, 3);
+  ctx.fill();
+  // Loop ring
+  ctx.strokeStyle = '#3a3a44';
+  ctx.lineWidth = 3.5;
+  ctx.beginPath();
+  ctx.arc(px, capY + 3, 7, Math.PI * 1.05, -Math.PI * 0.05);
+  ctx.stroke();
+  ctx.strokeStyle = '#4e4e58';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.arc(px, capY + 3, 7, Math.PI * 1.05, -Math.PI * 0.05);
+  ctx.stroke();
+
+  // Underglow
+  ctx.shadowColor = '#00e5ff';
+  ctx.shadowBlur = 20;
+  ctx.fillStyle = 'rgba(0,229,255,.05)';
+  ctx.fillRect(bx - 6, py + 22, bw + 12, 5);
+
+  ctx.restore();
+}
+
+/* ═══════════════════════════════════════════════════════
+   PROJECTILES — Spinning Ledger Nano X (USB stick shape)
+   ═══════════════════════════════════════════════════════ */
+let bullets = [];
+function fireNanoX(x, y) { bullets.push({ x, y, speed: 7, angle: 0 }); }
+
+function updateBullets() {
+  for (let i = bullets.length - 1; i >= 0; i--) {
+    bullets[i].y -= bullets[i].speed;
+    bullets[i].angle += 0.25;
+    if (bullets[i].y < -20) bullets.splice(i, 1);
+  }
+}
+function drawNanoX(b) {
+  ctx.save();
+  ctx.translate(b.x, b.y);
+  ctx.rotate(b.angle);
+  ctx.fillStyle = '#3a3a44';
+  ctx.beginPath(); ctx.roundRect(-14, -5, 28, 10, 3); ctx.fill();
+  ctx.fillStyle = '#b8b8c8';
+  ctx.beginPath(); ctx.roundRect(-14, -5, 10, 10, [3, 0, 0, 3]); ctx.fill();
+  ctx.fillStyle = '#00e5ff';
+  ctx.beginPath(); ctx.arc(8, 0, 1.5, 0, Math.PI * 2); ctx.fill();
+  ctx.shadowColor = '#00e5ff'; ctx.shadowBlur = 14;
+  ctx.fillStyle = 'rgba(0,229,255,.12)';
+  ctx.fillRect(-14, -5, 28, 10);
+  ctx.restore();
+}
+function drawBullets() { for (const b of bullets) drawNanoX(b); }
+
+/* ═══════════════════════════════════════════════════════
+   ENEMIES
+   ═══════════════════════════════════════════════════════ */
+let enemies = [];
+let enemyDir = 1, enemySpeed = 1, enemyShootTimer = 0;
+let enemyBullets = [];
+
+function spawnEnemies(waveNum) {
+  enemies = [];
+  const cols = Math.min(8, 5 + Math.floor(waveNum / 2));
+  const rows = Math.min(5, 3 + Math.floor(waveNum / 3));
+  const gap  = 56;
+  const startX = (W - cols * gap) / 2 + 20;
+  const startY = 52;
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      enemies.push({
+        x: startX + c * gap, y: startY + r * gap,
+        w: 36, h: 36, alive: true,
+        punkIdx: (r * cols + c) % PIXEL_SPRITES.length,
+        hp: waveNum >= 4 ? 2 : 1,
+        flashTimer: 0,
+        bobPhase: Math.random() * Math.PI * 2,
+      });
+    }
+  }
+  enemyDir = 1;
+  enemySpeed = 0.5 + waveNum * 0.3;
+  enemyShootTimer = 0;
+}
+
+function updateEnemies() {
+  let hitEdge = false;
+  for (const e of enemies) {
+    if (!e.alive) continue;
+    e.x += enemySpeed * enemyDir;
+    e.bobPhase += 0.03;
+    if (e.x < 24 || e.x > W - 24) hitEdge = true;
+    if (e.flashTimer > 0) e.flashTimer--;
+  }
+  if (hitEdge) {
+    enemyDir *= -1;
+    for (const e of enemies) if (e.alive) e.y += 14;
+  }
+  const aliveCount = enemies.filter(e => e.alive).length;
+  if (aliveCount > 0) {
+    enemySpeed = (0.5 + wave * 0.3) * (1 + (1 - aliveCount / enemies.length) * 1.8);
+  }
+  enemyShootTimer++;
+  const shootInt = Math.max(14, 42 - wave * 5);
+  if (enemyShootTimer >= shootInt) {
+    enemyShootTimer = 0;
+    const alive = enemies.filter(e => e.alive);
+    if (alive.length) {
+      const sh = alive[Math.floor(Math.random() * alive.length)];
+      enemyBullets.push({ x: sh.x, y: sh.y + 18, speed: 2.5 + wave * 0.4 });
+      beep(220, .05, 'sawtooth');
+    }
+  }
+  for (const e of enemies) if (e.alive && e.y > H - 65) { triggerGameOver(); return; }
+}
+
+function drawEnemies() {
+  const sprSz = PSZ * PXS;
+  for (const e of enemies) {
+    if (!e.alive) continue;
+    const bobY = Math.sin(e.bobPhase) * 2;
+    const dx = e.x - sprSz / 2, dy = e.y - sprSz / 2 + bobY;
+    ctx.save();
+
+    // Ledger tile frame glow
+    ctx.shadowColor = e.flashTimer > 0 ? '#fff' : '#aaaacc';
+    ctx.shadowBlur = e.flashTimer > 0 ? 16 : 6;
+    ctx.strokeStyle = e.flashTimer > 0 ? '#fff' : 'rgba(255,255,255,.25)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(dx - 2, dy - 2, sprSz + 4, sprSz + 4, 8);
+    ctx.stroke();
+
+    if (e.flashTimer > 0) {
+      ctx.globalAlpha = e.flashTimer / 8;
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(dx, dy, sprSz, sprSz);
+      ctx.globalAlpha = 1;
+    }
+
+    ctx.drawImage(PIXEL_CANVASES[e.punkIdx], dx, dy);
+
+    if (e.hp > 1) {
+      ctx.fillStyle = '#ff3838'; ctx.shadowColor = '#ff3838'; ctx.shadowBlur = 6;
+      ctx.beginPath(); ctx.arc(e.x + sprSz / 2 - 2, e.y - sprSz / 2 + 2, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 5px Orbitron'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.shadowBlur = 0;
+      ctx.fillText(e.hp, e.x + sprSz / 2 - 2, e.y - sprSz / 2 + 2.5);
+    }
+    ctx.restore();
+  }
+}
+
+// ── Enemy bullets ───────────────────────────────────────
+function updateEnemyBullets() {
+  for (let i = enemyBullets.length - 1; i >= 0; i--) {
+    enemyBullets[i].y += enemyBullets[i].speed;
+    if (enemyBullets[i].y > H + 10) enemyBullets.splice(i, 1);
+  }
+}
+function drawEnemyBullets() {
+  for (const b of enemyBullets) {
+    ctx.save();
+    ctx.fillStyle = '#ff3838'; ctx.shadowColor = '#ff3838'; ctx.shadowBlur = 12;
+    ctx.beginPath(); ctx.arc(b.x, b.y, 6, 0, Math.PI * 2); ctx.fill();
+    // Skull face
+    ctx.fillStyle = '#0a0a0f';
+    ctx.fillRect(b.x - 3, b.y - 2.5, 2, 2);
+    ctx.fillRect(b.x + 1, b.y - 2.5, 2, 2);
+    ctx.fillRect(b.x - 2, b.y + 1.5, 4, 1.2);
+    ctx.fillStyle = 'rgba(255,56,56,.45)';
+    ctx.font = '4px Orbitron'; ctx.textAlign = 'center'; ctx.shadowBlur = 0;
+    ctx.fillText('SCAM', b.x, b.y + 14);
+    ctx.restore();
+  }
+}
+
+/* ═══════════════════════════════════════════════════════
+   PARTICLES
+   ═══════════════════════════════════════════════════════ */
+let particles = [];
+function spawnParticles(x, y, count, colours) {
+  for (let i = 0; i < count; i++) {
+    const a = Math.random() * Math.PI * 2, sp = Math.random() * 3.5 + 1;
+    particles.push({
+      x, y, vx: Math.cos(a)*sp, vy: Math.sin(a)*sp,
+      life: 30 + Math.random()*25, maxLife: 55,
+      size: Math.random()*5+2,
+      color: colours[Math.floor(Math.random()*colours.length)],
+    });
+  }
+}
+function updateParticles() {
+  for (let i = particles.length-1; i >= 0; i--) {
+    const p = particles[i]; p.x += p.vx; p.y += p.vy; p.vy += 0.05; p.life--;
+    if (p.life <= 0) particles.splice(i, 1);
+  }
+}
+function drawParticles() {
+  for (const p of particles) {
+    ctx.globalAlpha = p.life / p.maxLife;
+    ctx.fillStyle = p.color;
+    ctx.fillRect(p.x-p.size/2, p.y-p.size/2, p.size, p.size);
+  }
+  ctx.globalAlpha = 1;
+}
+
+/* ═══════════════════════════════════════════════════════
+   COLLISIONS
+   ═══════════════════════════════════════════════════════ */
+function checkCollisions() {
+  for (let bi = bullets.length-1; bi >= 0; bi--) {
+    const b = bullets[bi];
+    for (const e of enemies) {
+      if (!e.alive) continue;
+      if (Math.abs(b.x-e.x) < 20 && Math.abs(b.y-e.y) < 20) {
+        bullets.splice(bi, 1); e.hp--; e.flashTimer = 8;
+        if (e.hp <= 0) {
+          e.alive = false; score += 100 * wave; hudScore.textContent = score;
+          spawnParticles(e.x, e.y, 22, ['#d8d8dc','#6c5ce7','#00e5ff','#ffc312','#fff']);
+          beep(600,.1,'sine'); setTimeout(() => beep(900,.08,'sine'), 50);
+        } else beep(300,.05);
+        break;
+      }
+    }
+  }
+  if (player.invincible <= 0) {
+    for (let i = enemyBullets.length-1; i >= 0; i--) {
+      const b = enemyBullets[i];
+      if (Math.abs(b.x-player.x) < 20 && Math.abs(b.y-player.y) < 18) {
+        enemyBullets.splice(i, 1); playerHit(); break;
+      }
+    }
+  }
+  if (player.invincible <= 0) {
+    for (const e of enemies) {
+      if (!e.alive) continue;
+      if (Math.abs(e.x-player.x) < 28 && Math.abs(e.y-player.y) < 28) { playerHit(); break; }
+    }
+  }
+}
+function playerHit() {
+  lives--; hudLives.textContent = lives; player.invincible = 90;
+  spawnParticles(player.x, player.y, 24, ['#ff3838','#ffc312','#fff']);
+  beep(150,.2,'sawtooth');
+  if (lives <= 0) triggerGameOver();
+}
+
+/* ═══════════════════════════════════════════════════════
+   LEADERBOARD (random entries + player)
+   ═══════════════════════════════════════════════════════ */
+const LB_NAMES = [
+  'CryptoKing.eth','PunkWhale42','DeFiDegen','SatoshiFan','NFTHunter',
+  'DiamondHands','VitalikFan','HODLer9000','BlockPirate','ApePunker',
+  'MoonBoi','GweiMaster','LedgerPro','TokenWolf','ChainGuru',
+  'Web3Wizard','YieldFarm3r','GasGuzzler','MetaMike','ZeroXNinja',
+];
+
+function generateLeaderboard(playerScore) {
+  const entries = [];
+  const used = new Set();
+  while (entries.length < 9) {
+    const n = LB_NAMES[Math.floor(Math.random() * LB_NAMES.length)];
+    if (used.has(n)) continue; used.add(n);
+    entries.push({ name: n, score: Math.floor(Math.random() * 8000 + 500), xp: 50, isPlayer: false });
+  }
+  entries.push({ name: 'YOU', score: playerScore, xp: 50, isPlayer: true });
+  entries.sort((a, b) => b.score - a.score);
+  return entries;
+}
+
+function renderLeaderboard(playerScore) {
+  const lb = generateLeaderboard(playerScore);
+  let html = '<table class="lb-table"><tr><th>#</th><th>PLAYER</th><th>SCORE</th><th>XP</th></tr>';
+  lb.forEach((e, i) => {
+    const cls = e.isPlayer ? ' class="you"' : '';
+    html += `<tr${cls}><td>${i+1}</td><td>${e.name}</td><td>${e.score}</td><td>+${e.xp}</td></tr>`;
+  });
+  html += '</table>';
+  document.getElementById('leaderboard-container').innerHTML = html;
+}
+
+/* ═══════════════════════════════════════════════════════
+   WAVE / LEVEL MANAGEMENT
+   ═══════════════════════════════════════════════════════ */
+function checkWaveComplete() {
+  if (enemies.every(e => !e.alive) && enemies.length > 0) {
+    wave++; hudWave.textContent = wave; showLevelTransition();
+  }
+}
+
+function showLevelTransition() {
+  state = 'levelTransition';
+  document.getElementById('level-title').textContent = `WAVE ${wave}`;
+  const subs = ['More pixels incoming…','The pixels are faster!','Scam contracts intensifying!','HODL the line!','Not your keys, not your coins!'];
+  document.getElementById('level-sub').textContent = subs[Math.min(wave-1, subs.length-1)];
+  showLedgerAcademyFact(wave);
+  screenLevel.classList.remove('hidden');
+}
+
+/**
+ * PLACEHOLDER — Ledger Academy educational fact between levels.
+ * @param {number} currentWave
+ */
+function showLedgerAcademyFact(currentWave) {
+  // TODO: Replace with real Ledger Academy API content
+  const facts = [
+    'Did you know? A hardware wallet keeps your private keys offline.',
+    'Self-custody means YOU control your crypto — not an exchange.',
+    'Always verify transaction details on your Ledger screen.',
+    'Ledger uses a Secure Element chip — the same tech as passports.',
+    'Never share your 24-word recovery phrase with anyone!',
+    'Ledger Pixels are collectible icons inspired by the Ledger ecosystem.',
+    'The Ledger Nano supports 5,500+ tokens across 50+ blockchains.',
+  ];
+  document.getElementById('level-fact').textContent = facts[(currentWave-1) % facts.length];
+}
+
+function resumeFromLevel() {
+  screenLevel.classList.add('hidden');
+  spawnEnemies(wave); enemyBullets = [];
+  state = 'playing';
+}
+
+/* ═══════════════════════════════════════════════════════
+   GAME LIFECYCLE
+   ═══════════════════════════════════════════════════════ */
+function startGame() {
+  screenStart.classList.add('hidden');
+  score = 0; wave = 1; lives = 3;
+  hudScore.textContent = score; hudWave.textContent = wave; hudLives.textContent = lives;
+  player.x = W/2; player.invincible = 0;
+  bullets = []; enemyBullets = []; particles = [];
+  spawnEnemies(wave); state = 'playing'; ensureAudio();
+}
+function restartGame() { screenOver.classList.add('hidden'); startGame(); }
+
+function triggerGameOver() {
+  state = 'over';
+  const won = enemies.every(e => !e.alive);
+  document.getElementById('over-title').textContent = won ? 'YOU WIN!' : 'GAME OVER';
+  document.getElementById('over-score').textContent = `SCORE: ${score}`;
+  const HUB_FLAT_XP = 50;
+  document.getElementById('xp-reward').innerHTML =
+    '<div class="xp-badge">Hub: +' + HUB_FLAT_XP + ' XP / play</div>' +
+    '<p style="font-size:10px;color:#666;margin-top:10px;max-width:340px;text-align:center;font-family:Orbitron,sans-serif">Leaderboard orders by score only. Hub XP is flat per run.</p>';
+  renderLeaderboard(score);
+  screenOver.classList.remove('hidden');
+  beep(won ? 1200 : 100, .4, won ? 'sine' : 'sawtooth');
+  try {
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: 'ledger-invaders-hub', flatXp: HUB_FLAT_XP, score: score }, '*');
+    }
+  } catch (e) {}
+}
+
+/* ═══════════════════════════════════════════════════════
+   MAIN LOOP
+   ═══════════════════════════════════════════════════════ */
+function gameLoop() {
+  ctx.fillStyle = '#0a0a0f'; ctx.fillRect(0, 0, W, H);
+  updateStars(); drawStars(); drawScanlines();
+
+  if (state === 'playing') {
+    updatePlayer(); updateBullets(); updateEnemies();
+    updateEnemyBullets(); updateParticles();
+    checkCollisions(); checkWaveComplete();
+    drawEnemies(); drawBullets(); drawEnemyBullets();
+    drawPlayer(); drawParticles();
+  }
+  requestAnimationFrame(gameLoop);
+}
+
+function drawScanlines() {
+  ctx.fillStyle = 'rgba(0,0,0,.05)';
+  for (let y = 0; y < H; y += 3) ctx.fillRect(0, y, W, 1);
+}
+
+requestAnimationFrame(gameLoop);
+
+// ── roundRect polyfill ──
+if (!CanvasRenderingContext2D.prototype.roundRect) {
+  CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
+    if (typeof r === 'number') r = [r,r,r,r];
+    else if (!Array.isArray(r)) r = [0,0,0,0];
+    while (r.length < 4) r.push(r[r.length-1]||0);
+    this.moveTo(x+r[0],y);
+    this.lineTo(x+w-r[1],y);
+    this.quadraticCurveTo(x+w,y,x+w,y+r[1]);
+    this.lineTo(x+w,y+h-r[2]);
+    this.quadraticCurveTo(x+w,y+h,x+w-r[2],y+h);
+    this.lineTo(x+r[3],y+h);
+    this.quadraticCurveTo(x,y+h,x,y+h-r[3]);
+    this.lineTo(x,y+r[0]);
+    this.quadraticCurveTo(x,y,x+r[0],y);
+    this.closePath();
+    return this;
+  };
+}
+</script>
+</body>
+</html>

@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
+import DungeonOfKnowledge from "./games/DungeonOfKnowledge.jsx";
 
 /* ─── Design Tokens ─── */
 const T = {
@@ -103,6 +104,10 @@ const STREAK_MILESTONES = [
 ];
 
 const LOOT_COOLDOWN_KEY = "ledger_loot_last_opened";
+
+/** Flat Hub XP per finished play (in-game tiers / leaderboard are separate). Dungeon > Invaders. */
+const HUB_XP_DUNGEON_PLAY = 120;
+const HUB_XP_INVADERS_PLAY = 50;
 
 /* ─── Time Helpers ─── */
 function getTimeUntilNextBox() {
@@ -769,10 +774,88 @@ function LootTab({ user, onOpenLoot }) {
   );
 }
 
-/* ─── Achievements Tab ─── */
-function AchieveTab() {
+/* ─── Achieve tab: collapsible Rewards vs Mini-games ─── */
+function CollapseSection({ title, summary, open, onToggle, children }) {
+  return (
+    <div style={s.card({ padding: 0, marginBottom: 12, overflow: "hidden" })}>
+      <button
+        type="button"
+        onClick={onToggle}
+        style={{
+          width: "100%",
+          display: "flex",
+          alignItems: "center",
+          gap: 10,
+          padding: "14px 16px",
+          background: "rgba(255,255,255,0.03)",
+          border: "none",
+          borderBottom: open ? `1px solid ${T.border}` : "none",
+          color: T.text,
+          cursor: "pointer",
+          textAlign: "left",
+          fontFamily: "'DM Sans', sans-serif",
+        }}
+      >
+        <span style={{ fontSize: 12, color: T.textMuted, width: 18 }}>{open ? "▼" : "▶"}</span>
+        <div style={{ flex: 1 }}>
+          <div style={{ fontSize: 14, fontWeight: 700 }}>{title}</div>
+          {summary && (
+            <div style={{ fontSize: 11, color: T.textDim, marginTop: 2, fontWeight: 400 }}>{summary}</div>
+          )}
+        </div>
+      </button>
+      {open && <div style={{ padding: "12px 14px 16px" }}>{children}</div>}
+    </div>
+  );
+}
+
+function AchieveTab({ onOpenGame }) {
+  const [rewardsOpen, setRewardsOpen] = useState(true);
+  const [gamesOpen, setGamesOpen] = useState(true);
   const done = ACHIEVEMENTS.filter((a) => a.done).length;
   const totalXP = ACHIEVEMENTS.filter((a) => a.done).reduce((acc, a) => acc + a.xp, 0);
+
+  const gameCard = (opts) => (
+    <div
+      key={opts.key}
+      style={s.card({
+        display: "flex",
+        flexDirection: "column",
+        gap: 10,
+        marginBottom: 10,
+        cursor: "pointer",
+        border: opts.highlight ? `1px solid ${T.primary}55` : `1px solid ${T.border}`,
+        background: opts.highlight
+          ? `linear-gradient(135deg, ${T.card}, ${T.primaryDim})`
+          : T.card,
+      })}
+      onClick={() => onOpenGame(opts.id)}
+    >
+      <div style={{ display: "flex", alignItems: "flex-start", gap: 12 }}>
+        <div style={{
+          fontSize: 28,
+          lineHeight: 1,
+          width: 44,
+          height: 44,
+          borderRadius: 12,
+          background: "rgba(255,255,255,0.05)",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        }}>
+          {opts.emoji}
+        </div>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+            <span style={{ fontSize: 15, fontWeight: 700 }}>{opts.name}</span>
+            <span style={s.badge(T.primary)}>+{opts.hubXp} XP / play</span>
+          </div>
+          <div style={{ fontSize: 12, color: T.textDim, marginTop: 4, lineHeight: 1.45 }}>{opts.blurb}</div>
+        </div>
+      </div>
+      <div style={{ ...s.pillBtn(T.primary), alignSelf: "flex-start", fontSize: 13 }}>Launch</div>
+    </div>
+  );
 
   return (
     <div>
@@ -795,43 +878,82 @@ function AchieveTab() {
         </div>
       </div>
 
-      {ACHIEVEMENTS.map((a) => {
-        const pct = a.done ? 100 : ((a.progress || 0) / (a.total || 1)) * 100;
-        return (
-          <div key={a.id} style={s.card({
-            display: "flex", alignItems: "center", gap: 12,
-            opacity: a.done ? 1 : 0.85,
-          })}>
-            <div style={{
-              width: 44, height: 44, borderRadius: 12,
-              background: a.done ? `${T.success}18` : "rgba(255,255,255,0.04)",
-              display: "flex", alignItems: "center", justifyContent: "center",
-              fontSize: 22,
-              border: `1px solid ${a.done ? `${T.success}33` : T.border}`,
-              flexShrink: 0,
-            }}>
-              {a.icon}
-            </div>
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <div style={{ fontSize: 14, fontWeight: 600 }}>{a.name}</div>
-                <div style={s.badge(a.done ? T.success : T.textDim)}>
-                  {a.done ? "✓ Done" : `+${a.xp} XP`}
-                </div>
+      <div style={{ height: 12 }} />
+
+      <CollapseSection
+        title="Rewards & achievements"
+        summary="Badges like First Steps, HODLer, and progress toward open goals"
+        open={rewardsOpen}
+        onToggle={() => setRewardsOpen((v) => !v)}
+      >
+        {ACHIEVEMENTS.map((a) => {
+          const pct = a.done ? 100 : ((a.progress || 0) / (a.total || 1)) * 100;
+          return (
+            <div key={a.id} style={s.card({
+              display: "flex", alignItems: "center", gap: 12,
+              opacity: a.done ? 1 : 0.85,
+              marginBottom: 10,
+            })}>
+              <div style={{
+                width: 44, height: 44, borderRadius: 12,
+                background: a.done ? `${T.success}18` : "rgba(255,255,255,0.04)",
+                display: "flex", alignItems: "center", justifyContent: "center",
+                fontSize: 22,
+                border: `1px solid ${a.done ? `${T.success}33` : T.border}`,
+                flexShrink: 0,
+              }}>
+                {a.icon}
               </div>
-              <div style={{ fontSize: 12, color: T.textDim, margin: "3px 0 6px" }}>{a.desc}</div>
-              {!a.done && (
-                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                  <div style={{ flex: 1 }}><ProgressBar pct={pct} color={T.primary} /></div>
-                  <span style={{ fontSize: 11, color: T.textDim, flexShrink: 0 }}>
-                    {a.progress}/{a.total}
-                  </span>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <div style={{ fontSize: 14, fontWeight: 600 }}>{a.name}</div>
+                  <div style={s.badge(a.done ? T.success : T.textDim)}>
+                    {a.done ? "✓ Done" : `+${a.xp} XP`}
+                  </div>
                 </div>
-              )}
+                <div style={{ fontSize: 12, color: T.textDim, margin: "3px 0 6px" }}>{a.desc}</div>
+                {!a.done && (
+                  <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                    <div style={{ flex: 1 }}><ProgressBar pct={pct} color={T.primary} /></div>
+                    <span style={{ fontSize: 11, color: T.textDim, flexShrink: 0 }}>
+                      {a.progress}/{a.total}
+                    </span>
+                  </div>
+                )}
+              </div>
             </div>
-          </div>
-        );
-      })}
+          );
+        })}
+      </CollapseSection>
+
+      <CollapseSection
+        title="Mini-games"
+        summary="Earn flat Hub XP per run; scores affect in-game leaderboards only"
+        open={gamesOpen}
+        onToggle={() => setGamesOpen((v) => !v)}
+      >
+        <p style={{ fontSize: 12, color: T.textDim, marginBottom: 12, lineHeight: 1.5 }}>
+          Open a game full screen, then use <strong style={{ color: T.text }}>Back to Hub</strong> when you are done. Hub XP is granted once per finished run (victory, fall in the dungeon, or game over in Invaders).
+        </p>
+        {gameCard({
+          key: "dungeon",
+          id: "dungeon",
+          emoji: "🧠",
+          name: "Dungeon of Knowledge",
+          hubXp: HUB_XP_DUNGEON_PLAY,
+          blurb: "Ledger Academy quiz-maze. Higher Hub reward — performance is for the in-game board only.",
+          highlight: true,
+        })}
+        {gameCard({
+          key: "invaders",
+          id: "invaders",
+          emoji: "👾",
+          name: "Ledger Invaders",
+          hubXp: HUB_XP_INVADERS_PLAY,
+          blurb: "Protect the chain. Lower Hub XP than the dungeon; leaderboard ranks by score.",
+          highlight: false,
+        })}
+      </CollapseSection>
     </div>
   );
 }
@@ -1056,6 +1178,8 @@ export default function App() {
   const [tab, setTab] = useState("home");
   const [lootOpen, setLootOpen] = useState(false);
   const [user, setUser] = useState(INITIAL_USER);
+  /** Full-screen mini-game overlay: `dungeon` | `invaders` | null */
+  const [hubGame, setHubGame] = useState(null);
 
   // Toast state
   const [toastVisible, setToastVisible] = useState(false);
@@ -1066,6 +1190,18 @@ export default function App() {
   // Reset loot box cooldown on reload for demo
   useEffect(() => {
     localStorage.removeItem(LOOT_COOLDOWN_KEY);
+  }, []);
+
+  // Ledger Invaders (iframe) reports flat Hub XP on game over
+  useEffect(() => {
+    function onMessage(e) {
+      const d = e.data;
+      if (!d || d.type !== "ledger-invaders-hub") return;
+      const amt = typeof d.flatXp === "number" ? d.flatXp : HUB_XP_INVADERS_PLAY;
+      setUser((prev) => ({ ...prev, xp: prev.xp + amt }));
+    }
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
   }, []);
 
   // Show notification on mount after a short delay
@@ -1434,7 +1570,7 @@ export default function App() {
             <HomeTab user={user} onOpenLoot={() => setLootOpen(true)} />
           )}
           {tab === "loot" && <LootTab user={user} onOpenLoot={() => setLootOpen(true)} />}
-          {tab === "achieve" && <AchieveTab />}
+          {tab === "achieve" && <AchieveTab onOpenGame={setHubGame} />}
           {tab === "streak" && <StreakTab user={user} />}
         </div>
       </div>
@@ -1445,6 +1581,73 @@ export default function App() {
           onClose={() => setLootOpen(false)}
           onCollect={handleCollectXP}
         />
+      )}
+
+      {/* Full-screen mini-games (Achieve tab) — above side panel & loot */}
+      {hubGame && (
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 330,
+            background: T.bg,
+            display: "flex",
+            flexDirection: "column",
+            fontFamily: "'DM Sans', sans-serif",
+          }}
+        >
+          <div
+            style={{
+              flexShrink: 0,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              padding: "12px 16px",
+              borderBottom: `1px solid ${T.border}`,
+              background: T.sheet,
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => setHubGame(null)}
+              style={{
+                ...s.pillBtn(T.primaryDim, false),
+                color: T.text,
+                border: `1px solid ${T.border}`,
+                fontSize: 13,
+              }}
+            >
+              ← Back to Hub
+            </button>
+            <span style={{ fontSize: 13, color: T.textDim }}>
+              {hubGame === "dungeon" ? "Dungeon of Knowledge" : "Ledger Invaders"}
+            </span>
+            <div style={{ width: 100 }} aria-hidden />
+          </div>
+          <div style={{ flex: 1, minHeight: 0, position: "relative", background: "#0a0a0f" }}>
+            {hubGame === "dungeon" && (
+              <DungeonOfKnowledge
+                hubFlatXpReward={HUB_XP_DUNGEON_PLAY}
+                onHubSessionComplete={(amt) => {
+                  setUser((prev) => ({ ...prev, xp: prev.xp + amt }));
+                }}
+              />
+            )}
+            {hubGame === "invaders" && (
+              <iframe
+                title="Ledger Invaders"
+                src={`${import.meta.env.BASE_URL}games/ledger-invaders.html`}
+                style={{
+                  position: "absolute",
+                  inset: 0,
+                  width: "100%",
+                  height: "100%",
+                  border: "none",
+                }}
+              />
+            )}
+          </div>
+        </div>
       )}
 
       {/* Global Styles */}
