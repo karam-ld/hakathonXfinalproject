@@ -21,6 +21,22 @@ const T = {
   radiusSm: 10,
 };
 
+/** Ledger Wallet home mock only — keeps hub `T` purple theme separate */
+const WALLET = {
+  shellBg: "#000000",
+  cardBg: "rgba(255,255,255,0.055)",
+  cardBorder: "rgba(255,255,255,0.08)",
+  iconBg: "rgba(255,255,255,0.08)",
+  navBarBg: "rgba(28,28,32,0.95)",
+  navActive: "#FF6B35",
+  inactiveIcon: "rgba(255,255,255,0.42)",
+  successPillBg: "rgba(52,211,153,0.14)",
+  dailyPillBg: "rgba(255,255,255,0.08)",
+  rowDivider: "rgba(255,255,255,0.06)",
+  accentPurple: "rgba(168,85,247,0.22)",
+  accentPink: "rgba(236,72,153,0.12)",
+};
+
 /* ─── Fonts ─── */
 const fontLink = document.createElement("link");
 fontLink.href =
@@ -108,6 +124,149 @@ const LOOT_COOLDOWN_KEY = "ledger_loot_last_opened";
 /** Flat Hub XP per finished play (in-game tiers / leaderboard are separate). Dungeon > Invaders. */
 const HUB_XP_DUNGEON_PLAY = 120;
 const HUB_XP_INVADERS_PLAY = 50;
+
+/** Curated highlights from the [Ledger Blog](https://www.ledger.com/blog); links open official pages (categories or release notes where a stable article URL is not bundled in-app). */
+const LEDGER_NEWS_ITEMS = [
+  {
+    title: "Trade Different through Ledger Wallet™ 4.0",
+    category: "Product",
+    date: "2026-04-08",
+    blurb: "New capabilities in Ledger Wallet — utility, clarity, and control across the ecosystem.",
+    href: "https://www.ledger.com/blog-release-notes-trade-different",
+  },
+  {
+    title: "Securing Your Agents With A Hardware Root of Trust",
+    category: "Thought leadership",
+    date: "2026-04-14",
+    blurb: "Why agent workflows benefit from hardware-backed trust and clear signing.",
+    href: "https://www.ledger.com/blog/category/thought-leadership",
+  },
+  {
+    title: "Ledger Wallet 4.0: Redesigning the Home Tab Around What Matters",
+    category: "Product",
+    date: "2026-04-13",
+    blurb: "Home tab refocused on balances, actions, and what you need day to day.",
+    href: "https://www.ledger.com/blog/category/product-news",
+  },
+  {
+    title: "Ledger Nano™ Gen5 Colors: As Unique As You Are",
+    category: "Product",
+    date: "2026-04-08",
+    blurb: "Hardware signers with colorways that match how you use crypto.",
+    href: "https://www.ledger.com/blog/category/product-news",
+  },
+  {
+    title: "Release Notes Q1, 2026: Trade Different via Ledger Wallet 4.0",
+    category: "Release Notes",
+    date: "2026-04-08",
+    blurb: "Quarterly roundup of Ledger Wallet updates and improvements.",
+    href: "https://www.ledger.com/blog-release-notes-trade-different",
+  },
+  {
+    title: "Security Isn’t Static: Why The Ledger Donjon Never Stops",
+    category: "Donjon",
+    date: "2026-04-02",
+    blurb: "Continuous security research and how it feeds into product protections.",
+    href: "https://www.ledger.com/blog/category/donjon",
+  },
+  {
+    title: "Ledger Enterprise & Tangany: Securing Institutional Settlement",
+    category: "Enterprise",
+    date: "2026-04-02",
+    blurb: "Institutional custody and settlement with enterprise-grade controls.",
+    href: "https://www.ledger.com/blog/category/enterprise",
+  },
+  {
+    title: "How AI Is Rewriting the Economics of Security",
+    category: "Thought leadership",
+    date: "2026-03-25",
+    blurb: "Threat models, automation, and where hardware-backed keys still matter.",
+    href: "https://www.ledger.com/blog/category/thought-leadership",
+  },
+];
+
+/** Curated guides from [Ledger Academy](https://www.ledger.com/academy); `topic` mirrors Academy topic filters. */
+const LEDGER_ACADEMY_ITEMS = [
+  {
+    topic: "Ledger solutions",
+    title: "Ledger Nano Gen5 Colors: A signer That Reflects Your Personality & Intent",
+    level: "Beginner",
+    blurb: "Choosing a signer that fits your style without compromising security.",
+    href: "https://www.ledger.com/academy/topics/ledgersolutions/ledger-nano-gen5-colors-a-signer-that-reflects-your-personality-intent",
+  },
+  {
+    topic: "Ledger solutions",
+    title: "What You Sign Matters: Clear Signing in Ledger Wallet 4.0",
+    level: "Beginner",
+    blurb: "Understand transactions before you approve them in Ledger Wallet.",
+    href: "https://www.ledger.com/academy/topics/ledgersolutions/what-you-sign-matters-clear-signing-in-ledger-wallet-4-0",
+  },
+  {
+    topic: "Ledger solutions",
+    title: "Ledger Wallet 4.0: Your Gateway to More Choice in Multichain DeFi",
+    level: "Beginner",
+    blurb: "Explore DeFi across chains with a clearer, safer signing flow.",
+    href: "https://www.ledger.com/academy/topics/ledgersolutions/ledger-wallet-4-0-your-gateway-to-more-choice-in-multichain-defi",
+  },
+  {
+    topic: "Blockchain",
+    title: "Solana vs Cardano: Which Blockchain is Better in 2026?",
+    level: "Beginner",
+    blurb: "Compare ecosystems, trade-offs, and how to evaluate chains for your goals.",
+    href: "https://www.ledger.com/academy/topics/blockchain/cardano-vs-solana",
+  },
+  {
+    topic: "Blockchain",
+    title: "Solana Blockchain Explained: Understanding the High-Throughput, Low-Cost Network",
+    level: "Beginner",
+    blurb: "Throughput, fees, and what “fast” means for users and builders.",
+    href: "https://www.ledger.com/academy/topics/blockchain/solana-blockchain-explained-understanding-the-high-throughput-low-cost-network",
+  },
+  {
+    topic: "Crypto",
+    title: "Bitcoin Fees Explained: How to Calculate and Minimize Your Costs",
+    level: "Beginner",
+    blurb: "Fee markets, batching, and habits that keep on-chain spends predictable.",
+    href: "https://www.ledger.com/academy/topics/crypto/bitcoin-fees-explained-how-to-calculate-and-minimize-your-costs",
+  },
+  {
+    topic: "DeFi",
+    title: "What Is Bitcoin Yield?",
+    level: "Beginner",
+    blurb: "Yield sources, risks, and what to verify before moving BTC.",
+    href: "https://www.ledger.com/academy/topics/defi/what-is-bitcoin-yield",
+  },
+  {
+    topic: "DeFi",
+    title: "DeFAI Explained: How AI Agents Are Transforming Decentralized Finance",
+    level: "Beginner",
+    blurb: "Agents, automation, and the security questions self-custody users should ask.",
+    href: "https://www.ledger.com/academy/topics/defi/defai-explained-how-ai-agents-are-transforming-decentralized-finance",
+  },
+  {
+    topic: "Security",
+    title: "Crypto Wallet Security Checklist 2026: Protect Crypto with Ledger",
+    level: "Beginner",
+    blurb: "A practical checklist for devices, seeds, and day-to-day hygiene.",
+    href: "https://www.ledger.com/academy/topics/security/crypto-wallet-security-checklist-protect-crypto-with-ledger",
+  },
+  {
+    topic: "Security",
+    title: "What Are Custodial and Non-Custodial Wallets?",
+    level: "Beginner",
+    blurb: "Who holds the keys, and what that means for risk and recovery.",
+    href: "https://www.ledger.com/academy/topics/security/custodial-vs-non-custodial-wallets",
+  },
+];
+
+/** Static Q&A for Community Chat tab (hub demo). */
+const COMMUNITY_QA_ITEMS = [
+  { q: "Where do I download Ledger Wallet?", a: "Use only the official site or your device’s app store. Never install from links in random emails or DMs." },
+  { q: "Will Ledger ever ask for my 24-word recovery phrase?", a: "No. Anyone asking for your full phrase online is impersonating Ledger — never enter it outside your device." },
+  { q: "What should I do if I see a suspicious transaction on my screen?", a: "Reject it on the device, disconnect from the DApp if needed, and verify the app and contract from official sources." },
+  { q: "How is a hardware wallet different from an exchange account?", a: "With self-custody, you control the keys. On an exchange, the platform can freeze or lose funds — not your keys, not your coins." },
+  { q: "Where can I report a phishing site pretending to be Ledger?", a: "Use Ledger’s official support channels and report the URL; do not engage with the scam site." },
+];
 
 /* ─── Time Helpers ─── */
 function getTimeUntilNextBox() {
@@ -234,10 +393,15 @@ const s = {
     background: "rgba(255,255,255,0.03)",
     borderBottom: `1px solid ${T.border}`,
     flexShrink: 0,
+    overflowX: "auto",
+    overflowY: "hidden",
+    WebkitOverflowScrolling: "touch",
   },
   tab: (active) => ({
-    flex: 1,
-    padding: "12px 0 10px",
+    flex: "0 0 auto",
+    minWidth: 76,
+    maxWidth: 112,
+    padding: "12px 8px 11px",
     display: "flex",
     flexDirection: "column",
     alignItems: "center",
@@ -247,10 +411,18 @@ const s = {
     color: active ? T.primary : T.textMuted,
     background: "none",
     border: "none",
-    borderBottom: active ? `2px solid ${T.primary}` : "2px solid transparent",
+    borderBottom: active
+      ? "1px solid rgba(168, 85, 247, 0.42)"
+      : "1px solid transparent",
     cursor: "pointer",
     transition: "color 0.2s, border-color 0.2s",
   }),
+  extLink: {
+    color: T.primary,
+    fontWeight: 600,
+    fontSize: 12,
+    textDecoration: "none",
+  },
   tabIcon: { fontSize: 18 },
   card: (extra = {}) => ({
     background: T.card,
@@ -1164,12 +1336,237 @@ function StreakTab({ user }) {
   );
 }
 
+/* ─── News Tab ─── */
+function NewsTab() {
+  return (
+    <div>
+      <div style={s.heading}>News</div>
+      <p style={{ ...s.subtext, marginBottom: 14, lineHeight: 1.55 }}>
+        Short picks from the official Ledger blog — tap Read for the full story on ledger.com.
+      </p>
+      {LEDGER_NEWS_ITEMS.map((item) => (
+        <div key={item.title} style={s.card({ padding: 14 })}>
+          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, marginBottom: 8 }}>
+            <span style={s.badge(T.primary)}>{item.category}</span>
+            <span style={{ fontSize: 11, color: T.textMuted }}>{item.date}</span>
+          </div>
+          <div style={{ fontSize: 14, fontWeight: 600, color: T.text, marginBottom: 6, lineHeight: 1.35 }}>
+            {item.title}
+          </div>
+          <p style={{ fontSize: 12, color: T.textDim, lineHeight: 1.5, margin: "0 0 12px" }}>{item.blurb}</p>
+          <a href={item.href} target="_blank" rel="noopener noreferrer" style={s.extLink}>
+            Read →
+          </a>
+        </div>
+      ))}
+      <div style={{ ...s.card({ padding: 14 }), textAlign: "center" }}>
+        <a
+          href="https://www.ledger.com/blog"
+          target="_blank"
+          rel="noopener noreferrer"
+          style={{ ...s.extLink, fontSize: 13 }}
+        >
+          Browse all articles on Ledger Blog →
+        </a>
+      </div>
+    </div>
+  );
+}
+
+/* ─── Community Tab ─── */
+function CommunityTab() {
+  const [messages, setMessages] = useState([]);
+  const [draft, setDraft] = useState("");
+  const [cooldownUntil, setCooldownUntil] = useState(0);
+  const [, setCooldownTick] = useState(0);
+  const listRef = useRef(null);
+
+  const cooldownLeftMs = cooldownUntil > Date.now() ? cooldownUntil - Date.now() : 0;
+  const canSend = cooldownLeftMs <= 0 && draft.trim().length > 0;
+
+  useEffect(() => {
+    if (cooldownUntil <= 0 || Date.now() >= cooldownUntil) return;
+    const id = setInterval(() => {
+      setCooldownTick((t) => t + 1);
+      if (Date.now() >= cooldownUntil) setCooldownUntil(0);
+    }, 200);
+    return () => clearInterval(id);
+  }, [cooldownUntil]);
+
+  useEffect(() => {
+    if (!listRef.current) return;
+    listRef.current.scrollTop = listRef.current.scrollHeight;
+  }, [messages]);
+
+  const handleSend = () => {
+    const text = draft.trim();
+    if (!text || !canSend) return;
+    setMessages((prev) => [
+      ...prev,
+      { id: `${Date.now()}_${Math.random().toString(36).slice(2, 9)}`, text, ts: Date.now() },
+    ]);
+    setDraft("");
+    setCooldownUntil(Date.now() + 3000);
+  };
+
+  const waitSec = cooldownLeftMs > 0 ? Math.ceil(cooldownLeftMs / 1000) : 0;
+
+  return (
+    <div>
+      <div style={s.heading}>Community Chat</div>
+      <p style={{ ...s.subtext, marginBottom: 12, lineHeight: 1.55 }}>
+        Post to this hub-only thread (demo). You can send one message every 3 seconds.
+      </p>
+
+      <div
+        ref={listRef}
+        style={{
+          ...s.card({ padding: 12, marginBottom: 12 }),
+          maxHeight: 220,
+          overflowY: "auto",
+          display: "flex",
+          flexDirection: "column",
+          gap: 10,
+        }}
+      >
+        {messages.length === 0 ? (
+          <div style={{ fontSize: 12, color: T.textMuted, textAlign: "center", padding: "8px 0" }}>
+            No messages yet — say hello below.
+          </div>
+        ) : (
+          messages.map((m) => (
+            <div
+              key={m.id}
+              style={{
+                alignSelf: "flex-end",
+                maxWidth: "92%",
+                background: `${T.primary}18`,
+                border: `1px solid ${T.primary}35`,
+                borderRadius: 12,
+                padding: "8px 12px",
+              }}
+            >
+              <div style={{ fontSize: 13, color: T.text, lineHeight: 1.45, wordBreak: "break-word" }}>{m.text}</div>
+              <div style={{ fontSize: 10, color: T.textMuted, marginTop: 4 }}>
+                {new Date(m.ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      <div style={{ display: "flex", gap: 8, marginBottom: 16, alignItems: "flex-start" }}>
+        <input
+          type="text"
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && handleSend()}
+          placeholder="Type a message…"
+          style={{
+            flex: 1,
+            minWidth: 0,
+            padding: "10px 12px",
+            borderRadius: 10,
+            border: `1px solid ${T.border}`,
+            background: T.sheet,
+            color: T.text,
+            fontSize: 13,
+            fontFamily: "'DM Sans', sans-serif",
+          }}
+        />
+        <button
+          type="button"
+          onClick={handleSend}
+          disabled={!canSend}
+          style={{
+            ...s.pillBtn(T.primary, canSend),
+            opacity: canSend ? 1 : 0.45,
+            cursor: canSend ? "pointer" : "not-allowed",
+            flexShrink: 0,
+          }}
+        >
+          Send
+        </button>
+      </div>
+      {waitSec > 0 && (
+        <div style={{ fontSize: 11, color: T.textMuted, marginBottom: 16 }}>
+          Wait {waitSec}s before sending again.
+        </div>
+      )}
+
+      <div style={s.heading}>Q&A</div>
+      <p style={{ ...s.subtext, marginBottom: 12, lineHeight: 1.55 }}>
+        Quick answers — always verify on official Ledger channels for your situation.
+      </p>
+      {COMMUNITY_QA_ITEMS.map((item, i) => (
+        <div key={i} style={s.card({ padding: 14, marginBottom: 10, background: T.sheet, border: `1px solid ${T.border}` })}>
+          <div style={{ fontSize: 12, fontWeight: 700, color: T.primary, marginBottom: 6 }}>{item.q}</div>
+          <div style={{ fontSize: 12, color: T.textDim, lineHeight: 1.55 }}>{item.a}</div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/* ─── Education Tab ─── */
+function EducationTab() {
+  const byTopic = LEDGER_ACADEMY_ITEMS.reduce((acc, item) => {
+    if (!acc[item.topic]) acc[item.topic] = [];
+    acc[item.topic].push(item);
+    return acc;
+  }, {});
+  const topicOrder = ["Ledger solutions", "Blockchain", "Crypto", "DeFi", "Security"];
+
+  return (
+    <div>
+      <div style={s.heading}>Education</div>
+      <p style={{ ...s.subtext, marginBottom: 14, lineHeight: 1.55 }}>
+        Beginner-friendly guides from Ledger Academy — organized by topic.
+      </p>
+      {topicOrder.filter((t) => byTopic[t]?.length).map((topic) => (
+        <div key={topic}>
+          <div style={{ fontSize: 12, fontWeight: 700, color: T.textMuted, marginBottom: 10, letterSpacing: "0.04em" }}>
+            {topic.toUpperCase()}
+          </div>
+          {byTopic[topic].map((item) => (
+            <div key={item.href} style={s.card({ padding: 14 })}>
+              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, marginBottom: 8 }}>
+                <span style={s.badge(T.success)}>{item.level}</span>
+              </div>
+              <div style={{ fontSize: 14, fontWeight: 600, color: T.text, marginBottom: 6, lineHeight: 1.35 }}>
+                {item.title}
+              </div>
+              <p style={{ fontSize: 12, color: T.textDim, lineHeight: 1.5, margin: "0 0 12px" }}>{item.blurb}</p>
+              <a href={item.href} target="_blank" rel="noopener noreferrer" style={s.extLink}>
+                Read →
+              </a>
+            </div>
+          ))}
+        </div>
+      ))}
+      <div style={{ ...s.card({ padding: 14 }), textAlign: "center" }}>
+        <a
+          href="https://www.ledger.com/academy"
+          target="_blank"
+          rel="noopener noreferrer"
+          style={{ ...s.extLink, fontSize: 13 }}
+        >
+          Explore Ledger Academy →
+        </a>
+      </div>
+    </div>
+  );
+}
+
 /* ─── Tab Config ─── */
 const TAB_ITEMS = [
   { key: "home", label: "Home", icon: "🏠" },
   { key: "loot", label: "Loot", icon: "🎁" },
   { key: "achieve", label: "Achieve", icon: "🏆" },
   { key: "streak", label: "Streak", icon: "🔥" },
+  { key: "news", label: "News", icon: "📰" },
+  { key: "community", label: "Chat", icon: "💬" },
+  { key: "education", label: "Education", icon: "📚" },
 ];
 
 /* ─── Main App ─── */
@@ -1180,6 +1577,8 @@ export default function App() {
   const [user, setUser] = useState(INITIAL_USER);
   /** Full-screen mini-game overlay: `dungeon` | `invaders` | null */
   const [hubGame, setHubGame] = useState(null);
+  /** Wallet home: Assets vs Accounts (demo toggle) */
+  const [walletSegment, setWalletSegment] = useState("assets");
 
   // Toast state
   const [toastVisible, setToastVisible] = useState(false);
@@ -1264,13 +1663,23 @@ export default function App() {
         maxWidth: 420, margin: "0 auto", position: "relative",
         height: "100vh", display: "flex", flexDirection: "column",
         overflow: "hidden",
+        background: WALLET.shellBg,
+        color: T.text,
       }}>
+        <div
+          aria-hidden
+          style={{
+            position: "absolute", inset: 0, pointerEvents: "none", zIndex: 0,
+            background: `radial-gradient(ellipse 90% 55% at 100% 0%, ${WALLET.accentPurple} 0%, transparent 50%), radial-gradient(ellipse 70% 45% at 92% 4%, ${WALLET.accentPink} 0%, transparent 48%)`,
+          }}
+        />
 
         {/* Status Bar */}
         <div style={{
-          padding: "10px 24px 0",
+          padding: "10px 16px 0",
           display: "flex", justifyContent: "space-between", alignItems: "center",
           fontSize: 14, fontWeight: 600, color: T.text,
+          position: "relative", zIndex: 1,
         }}>
           <span>9:41</span>
           <div style={{ display: "flex", gap: 5, alignItems: "center" }}>
@@ -1289,241 +1698,384 @@ export default function App() {
         {/* Scrollable content */}
         <div style={{
           flex: 1, overflowY: "auto", overflowX: "hidden",
-          paddingBottom: 80,
+          paddingBottom: 100,
+          position: "relative", zIndex: 1,
         }}>
 
-          {/* Top Navigation Bar */}
+          {/* Top bar — device (toast demo) | compass · bell · gear (hub) */}
           <div style={{
-            padding: "14px 20px 8px",
+            padding: "12px 16px 8px",
             display: "flex", alignItems: "center", justifyContent: "space-between",
           }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-              {/* Profile avatar — tap to re-trigger notification */}
-              <div onClick={triggerToast} style={{
-                width: 36, height: 36, borderRadius: 18,
-                background: "#000",
-                border: "2px solid rgba(255,255,255,0.12)",
+            <div
+              onClick={triggerToast}
+              style={{
+                width: 40, height: 40, borderRadius: 14,
+                background: WALLET.iconBg,
+                border: `1px solid ${WALLET.cardBorder}`,
                 display: "flex", alignItems: "center", justifyContent: "center",
-                overflow: "hidden", cursor: "pointer",
-              }}>
-                <svg width="18" height="18" viewBox="0 0 40 40" fill="none">
-                  <path d="M8 4H4V8" stroke="white" strokeWidth="3.2" strokeLinecap="square"/>
-                  <path d="M32 4H36V8" stroke="white" strokeWidth="3.2" strokeLinecap="square"/>
-                  <path d="M8 36H4V32" stroke="white" strokeWidth="3.2" strokeLinecap="square"/>
-                  <path d="M32 36H36V32" stroke="white" strokeWidth="3.2" strokeLinecap="square"/>
-                  <path d="M16 12V28H28" stroke="white" strokeWidth="3.2" strokeLinecap="square"/>
+                cursor: "pointer",
+              }}
+              title="Device"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.9)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="7" y="3" width="10" height="18" rx="2" />
+                <line x1="11" y1="18" x2="13" y2="18" />
+              </svg>
+            </div>
+            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+              <div style={{
+                width: 38, height: 38, borderRadius: 19,
+                background: WALLET.iconBg,
+                border: `1px solid ${WALLET.cardBorder}`,
+                display: "flex", alignItems: "center", justifyContent: "center",
+              }} title="Explore">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke={WALLET.inactiveIcon} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="12" cy="12" r="10" />
+                  <polygon points="12 6 16 10 12 14 8 10 12 6" fill={WALLET.inactiveIcon} stroke="none" opacity="0.9" />
                 </svg>
               </div>
-              {/* Wallet icon */}
               <div style={{
-                width: 36, height: 36, borderRadius: 18,
-                background: "rgba(255,255,255,0.06)",
+                width: 38, height: 38, borderRadius: 19,
+                background: WALLET.iconBg,
+                border: `1px solid ${WALLET.cardBorder}`,
                 display: "flex", alignItems: "center", justifyContent: "center",
-              }}>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.6)" strokeWidth="1.8" strokeLinecap="round"><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M17 14h.01"/></svg>
+              }} title="Notifications">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke={WALLET.inactiveIcon} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                </svg>
               </div>
-              {/* Search icon */}
-              <div style={{
-                width: 36, height: 36, borderRadius: 18,
-                background: "rgba(255,255,255,0.06)",
-                display: "flex", alignItems: "center", justifyContent: "center",
-              }}>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.6)" strokeWidth="1.8" strokeLinecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <div
+                onClick={() => setHubOpen(true)}
+                style={{
+                  width: 38, height: 38, borderRadius: 19,
+                  background: WALLET.iconBg,
+                  border: `1px solid ${WALLET.cardBorder}`,
+                  display: "flex", alignItems: "center", justifyContent: "center",
+                  cursor: "pointer",
+                }}
+                title="Ledger Hub"
+              >
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke={WALLET.inactiveIcon} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="12" cy="12" r="3" />
+                  <path d="M12 1v2M12 21v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M1 12h2M21 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+                </svg>
               </div>
-            </div>
-            <div onClick={() => setHubOpen(true)} style={{
-              width: 36, height: 36, borderRadius: 18,
-              background: "rgba(255,255,255,0.06)",
-              display: "flex", alignItems: "center", justifyContent: "center",
-              cursor: "pointer",
-            }}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.6)" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
             </div>
           </div>
 
           {/* Portfolio Value */}
-          <div style={{ textAlign: "center", padding: "24px 20px 18px" }}>
+          <div style={{ textAlign: "center", padding: "18px 16px 14px" }}>
             <div style={{
               fontFamily: "'DM Sans', sans-serif",
               fontSize: 38, fontWeight: 700, color: T.text,
-              letterSpacing: "-1px",
+              letterSpacing: "-1.2px", lineHeight: 1.1,
             }}>
-              $2,258<span style={{ fontSize: 24, fontWeight: 500, color: T.textDim }}>.93</span>
+              € 55,829<span style={{ fontSize: 22, fontWeight: 600, color: "rgba(255,255,255,0.45)" }}>.02</span>
             </div>
             <div style={{
-              display: "inline-flex", alignItems: "center", gap: 4,
-              marginTop: 8, padding: "4px 12px",
+              display: "inline-flex", alignItems: "center", gap: 6,
+              marginTop: 10, padding: "6px 14px",
               borderRadius: 20,
-              background: "rgba(52,211,153,0.12)",
+              background: WALLET.dailyPillBg,
             }}>
-              <span style={{ fontSize: 13, fontWeight: 600, color: T.success }}>+12.31%</span>
-              <span style={{ fontSize: 13, color: T.textDim }}>· Today</span>
-              <span style={{ fontSize: 11, color: T.textDim }}>›</span>
+              <span style={{ fontSize: 13, fontWeight: 600, color: T.success }}>+0.21%</span>
+              <span style={{ fontSize: 13, color: "rgba(255,255,255,0.45)" }}>· Today</span>
+              <span style={{ fontSize: 12, color: "rgba(255,255,255,0.35)" }}>›</span>
             </div>
           </div>
 
           {/* Action Buttons: Transfer, Swap, Buy */}
           <div style={{
-            display: "flex", gap: 10, padding: "0 20px", marginBottom: 28,
+            display: "flex", gap: 8, padding: "0 16px", marginBottom: 22,
           }}>
             {[
-              { label: "Transfer", icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.8" strokeLinecap="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="5 12 12 5 19 12"/></svg> },
-              { label: "Swap", icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.8" strokeLinecap="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg> },
-              { label: "Buy", icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.8" strokeLinecap="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg> },
+              { label: "Transfer", icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.92)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 12 21 15 18" /><line x1="12" y1="17" x2="12" y2="7" /><polyline points="9 6 12 3 15 6" /></svg> },
+              { label: "Swap", icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.92)" strokeWidth="1.8" strokeLinecap="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg> },
+              { label: "Buy", icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.92)" strokeWidth="2.2" strokeLinecap="round"><circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="16" /><line x1="8" y1="12" x2="16" y2="12" /></svg> },
             ].map(a => (
               <div key={a.label} style={{
                 flex: 1, display: "flex", flexDirection: "column",
                 alignItems: "center", gap: 8,
-                background: "rgba(255,255,255,0.05)",
-                borderRadius: 14, padding: "16px 0 12px",
-                border: "1px solid rgba(255,255,255,0.06)",
+                minHeight: 0,
+                background: WALLET.cardBg,
+                borderRadius: 16, padding: "18px 8px 14px",
+                border: `1px solid ${WALLET.cardBorder}`,
                 cursor: "pointer",
               }}>
                 <div style={{
-                  width: 42, height: 42, borderRadius: 21,
-                  background: "rgba(255,255,255,0.06)",
+                  width: 44, height: 44, borderRadius: 16,
+                  background: "rgba(255,255,255,0.04)",
                   display: "flex", alignItems: "center", justifyContent: "center",
                 }}>
                   {a.icon}
                 </div>
-                <span style={{ fontSize: 13, fontWeight: 500, color: T.text }}>{a.label}</span>
+                <span style={{ fontSize: 13, fontWeight: 600, color: T.text }}>{a.label}</span>
               </div>
             ))}
           </div>
 
-          {/* Market Section */}
-          <div style={{ padding: "0 20px" }}>
+          {/* Explore the market */}
+          <div style={{ padding: "0 16px" }}>
             <div style={{
               display: "flex", alignItems: "center", justifyContent: "space-between",
               marginBottom: 12,
             }}>
-              <span style={{ fontSize: 18, fontWeight: 600, color: T.text }}>Market</span>
-              <span style={{ fontSize: 14, color: T.textDim }}>›</span>
+              <span style={{ fontSize: 16, fontWeight: 700, color: T.text, letterSpacing: "-0.3px" }}>Explore the market</span>
+              <span style={{ fontSize: 16, color: "rgba(255,255,255,0.28)" }}>›</span>
             </div>
             <div style={{
               display: "flex", gap: 10, overflowX: "auto",
-              paddingBottom: 4, marginBottom: 24,
+              paddingBottom: 4, marginBottom: 20,
             }}>
+              <div style={{
+                minWidth: 110, minHeight: 124, borderRadius: 16,
+                background: "linear-gradient(160deg, #142820 0%, #0f1a14 100%)",
+                padding: "14px 12px",
+                border: `1px solid ${WALLET.cardBorder}`,
+                flexShrink: 0,
+              }}>
+                <div style={{
+                  width: 56, height: 56, borderRadius: "50%",
+                  margin: "0 auto 10px",
+                  border: "4px solid rgba(52,211,153,0.35)",
+                  display: "flex", alignItems: "center", justifyContent: "center",
+                }}>
+                  <span style={{ fontSize: 18, fontWeight: 700, color: T.text }}>53</span>
+                </div>
+                <div style={{ fontSize: 13, fontWeight: 600, color: T.text, marginBottom: 4, textAlign: "center" }}>Mood</div>
+                <div style={{ fontSize: 12, fontWeight: 600, color: T.success, textAlign: "center" }}>Neutral</div>
+              </div>
               {[
-                { name: "Mood", sub: "Greedy", val: "70", color: "#34D399", bg: "linear-gradient(135deg, #1a2e25, #162820)", avatar: "🟢" },
-                { name: "Shiba inu", sub: "-1.43%", val: null, color: "#F87171", bg: "linear-gradient(135deg, #2e1a1a, #281616)", avatar: "🐕" },
-                { name: "ETH", sub: "+7.87%", val: null, color: "#34D399", bg: "linear-gradient(135deg, #1a1e2e, #161828)", avatar: "⟠" },
-                { name: "BTC", sub: "+3.21%", val: null, color: "#34D399", bg: "linear-gradient(135deg, #2e2a1a, #282016)", avatar: "₿" },
+                { name: "RAVE", sub: "+16.02%", color: T.success, bg: "linear-gradient(160deg, #1a1e28 0%, #12141a 100%)", avatar: "👁" },
+                { name: "DOT", sub: "+8.59%", color: T.success, bg: "linear-gradient(160deg, #1a1420 0%, #121018 100%)", avatar: "●" },
+                { name: "PUMP", sub: "+5.49%", color: T.success, bg: "linear-gradient(160deg, #142818 0%, #0f1a12 100%)", avatar: "💊" },
               ].map(c => (
                 <div key={c.name} style={{
-                  minWidth: 100, borderRadius: 14,
+                  minWidth: 110, minHeight: 124, borderRadius: 16,
                   background: c.bg,
                   padding: "14px 12px",
-                  border: "1px solid rgba(255,255,255,0.05)",
+                  border: `1px solid ${WALLET.cardBorder}`,
                   flexShrink: 0,
                 }}>
                   <div style={{
-                    width: 34, height: 34, borderRadius: 17,
-                    background: "rgba(255,255,255,0.08)",
+                    width: 36, height: 36, borderRadius: 18,
+                    background: "rgba(255,255,255,0.07)",
                     display: "flex", alignItems: "center", justifyContent: "center",
                     fontSize: 16, marginBottom: 10,
                   }}>
                     {c.avatar}
                   </div>
-                  <div style={{ fontSize: 13, fontWeight: 600, color: T.text, marginBottom: 2 }}>{c.name}</div>
-                  <div style={{ fontSize: 12, fontWeight: 500, color: c.color }}>{c.sub}</div>
+                  <div style={{ fontSize: 13, fontWeight: 600, color: T.text, marginBottom: 4 }}>{c.name}</div>
+                  <div style={{ fontSize: 12, fontWeight: 600, color: c.color }}>{c.sub}</div>
                 </div>
               ))}
             </div>
           </div>
 
-          {/* Perpetuals */}
-          <div style={{ padding: "0 20px", marginBottom: 24 }}>
-            <div style={{ fontSize: 18, fontWeight: 600, color: T.text, marginBottom: 12 }}>Perpetuals</div>
+          {/* Assets / Accounts */}
+          <div style={{ padding: "0 16px", marginBottom: 14 }}>
             <div style={{
-              display: "flex", alignItems: "center", gap: 14,
-              background: "rgba(255,255,255,0.03)",
-              borderRadius: 14, padding: "14px 16px",
-              border: "1px solid rgba(255,255,255,0.05)",
+              display: "flex", padding: 4,
+              borderRadius: 14,
+              background: "rgba(255,255,255,0.06)",
+              border: `1px solid ${WALLET.cardBorder}`,
             }}>
-              <div style={{
-                width: 38, height: 38, borderRadius: 19,
-                background: "rgba(255,255,255,0.06)",
-                display: "flex", alignItems: "center", justifyContent: "center",
-                fontSize: 18, color: T.textDim,
-              }}>
-                ∞
-              </div>
-              <div style={{ flex: 1 }}>
-                <div style={{ fontSize: 14, fontWeight: 500, color: T.text }}>Trade with leverage</div>
-              </div>
-              <span style={{ fontSize: 14, color: T.textDim }}>›</span>
+              <button
+                type="button"
+                onClick={() => setWalletSegment("assets")}
+                style={{
+                  flex: 1, border: "none", borderRadius: 11, padding: "10px 12px",
+                  fontSize: 13, fontWeight: 600, fontFamily: "'DM Sans', sans-serif", cursor: "pointer",
+                  background: walletSegment === "assets" ? "rgba(255,255,255,0.1)" : "transparent",
+                  color: walletSegment === "assets" ? T.text : WALLET.inactiveIcon,
+                }}
+              >
+                Assets
+              </button>
+              <button
+                type="button"
+                onClick={() => setWalletSegment("accounts")}
+                style={{
+                  flex: 1, border: "none", borderRadius: 11, padding: "10px 12px",
+                  fontSize: 13, fontWeight: 600, fontFamily: "'DM Sans', sans-serif", cursor: "pointer",
+                  background: walletSegment === "accounts" ? "rgba(255,255,255,0.1)" : "transparent",
+                  color: walletSegment === "accounts" ? T.text : WALLET.inactiveIcon,
+                }}
+              >
+                Accounts
+              </button>
             </div>
           </div>
 
-          {/* Cryptos Section */}
-          <div style={{ padding: "0 20px" }}>
-            <div style={{
-              display: "flex", alignItems: "center", gap: 6,
-              marginBottom: 12,
-            }}>
-              <span style={{ fontSize: 18, fontWeight: 600, color: T.text }}>Cryptos</span>
-              <span style={{ fontSize: 14, color: T.textDim }}>(32)</span>
-              <span style={{ fontSize: 14, color: T.textDim, marginLeft: "auto" }}>›</span>
-            </div>
-            {/* Crypto list items */}
-            {[
-              { name: "Bitcoin", symbol: "BTC", val: "$1,247.82", change: "+3.21%", up: true, icon: "₿", color: "#F7931A" },
-              { name: "Ethereum", symbol: "ETH", val: "$683.40", change: "+7.87%", up: true, icon: "⟠", color: "#627EEA" },
-              { name: "Solana", symbol: "SOL", val: "$204.12", change: "+2.45%", up: true, icon: "◎", color: "#9945FF" },
-              { name: "Cardano", symbol: "ADA", val: "$78.59", change: "-0.82%", up: false, icon: "₳", color: "#0033AD" },
-              { name: "Polkadot", symbol: "DOT", val: "$45.00", change: "+1.12%", up: true, icon: "●", color: "#E6007A" },
-            ].map(c => (
-              <div key={c.symbol} style={{
-                display: "flex", alignItems: "center", gap: 12,
-                padding: "12px 0",
-                borderBottom: "1px solid rgba(255,255,255,0.04)",
-              }}>
-                <div style={{
-                  width: 38, height: 38, borderRadius: 19,
-                  background: `${c.color}20`,
-                  display: "flex", alignItems: "center", justifyContent: "center",
-                  fontSize: 16, color: c.color, fontWeight: 700,
-                }}>
-                  {c.icon}
-                </div>
-                <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: 14, fontWeight: 600, color: T.text }}>{c.name}</div>
-                  <div style={{ fontSize: 12, color: T.textDim }}>{c.symbol}</div>
-                </div>
-                <div style={{ textAlign: "right" }}>
-                  <div style={{ fontSize: 14, fontWeight: 600, color: T.text }}>{c.val}</div>
-                  <div style={{ fontSize: 12, fontWeight: 500, color: c.up ? T.success : T.danger }}>{c.change}</div>
-                </div>
-              </div>
-            ))}
+          {/* Asset list (demo) */}
+          <div style={{ padding: "0 16px 24px" }}>
+            {walletSegment === "accounts" ? (
+              <p style={{ fontSize: 13, color: T.textDim, lineHeight: 1.5, padding: "8px 0" }}>
+                Demo: Accounts view — switch to Assets to see holdings.
+              </p>
+            ) : (
+              <>
+                {[
+                  {
+                    name: "Tether USD",
+                    sub: "55,044.1 USDT",
+                    right: "€46,709.54",
+                    change: "-2.73%",
+                    changeUp: false,
+                    icon: "₮",
+                    color: "#26A17B",
+                  },
+                  {
+                    name: "Bitcoin",
+                    sub: "BTC",
+                    right: "€6,322.46",
+                    change: null,
+                    changeUp: null,
+                    icon: "₿",
+                    color: "#F7931A",
+                  },
+                  {
+                    name: "LIDO Staked ETH",
+                    sub: "1.00613 stETH",
+                    right: "€1,851.39",
+                    change: "+1.68%",
+                    changeUp: true,
+                    icon: "⟠",
+                    color: "#627EEA",
+                  },
+                ].map((c) => (
+                  <div key={c.name} style={{
+                    display: "flex", alignItems: "center", gap: 12,
+                    padding: "14px 0",
+                    borderBottom: `1px solid ${WALLET.rowDivider}`,
+                  }}>
+                    <div style={{
+                      width: 40, height: 40, borderRadius: 20,
+                      background: `${c.color}22`,
+                      display: "flex", alignItems: "center", justifyContent: "center",
+                      fontSize: 12, color: c.color, fontWeight: 700,
+                    }}>
+                      {c.icon}
+                    </div>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ fontSize: 15, fontWeight: 600, color: T.text }}>{c.name}</div>
+                      <div style={{ fontSize: 12, color: "rgba(255,255,255,0.35)" }}>{c.sub}</div>
+                    </div>
+                    <div style={{ textAlign: "right" }}>
+                      <div style={{ fontSize: 15, fontWeight: 600, color: T.text }}>{c.right}</div>
+                      {c.change != null && (
+                        <div style={{ fontSize: 12, fontWeight: 600, color: c.changeUp ? T.success : T.danger }}>{c.change}</div>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </>
+            )}
           </div>
         </div>
 
-        {/* Bottom Tab Bar */}
+        {/* Bottom Tab Bar — floating pill */}
         <div style={{
-          position: "absolute", bottom: 0, left: 0, right: 0,
+          position: "absolute",
+          left: 16,
+          right: 16,
+          bottom: 12,
+          borderRadius: 30,
           display: "flex",
-          background: "rgba(13,13,20,0.94)",
-          backdropFilter: "blur(16px)",
-          borderTop: "1px solid rgba(255,255,255,0.06)",
-          padding: "8px 0 18px",
+          background: WALLET.navBarBg,
+          backdropFilter: "blur(20px)",
+          boxShadow: "0 8px 32px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.04)",
+          padding: "10px 6px 14px",
         }}>
           {[
-            { label: "Home", active: true, icon: <svg width="21" height="21" viewBox="0 0 24 24" fill={T.warning} stroke={T.warning} strokeWidth="1.5"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z"/></svg> },
-            { label: "Swap", active: false, icon: <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.35)" strokeWidth="1.5" strokeLinecap="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg> },
-            { label: "Earn", active: false, icon: <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.35)" strokeWidth="1.5" strokeLinecap="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg> },
-            { label: "Card", active: false, icon: <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.35)" strokeWidth="1.5" strokeLinecap="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg> },
-          ].map(t => (
-            <div key={t.label} style={{
-              flex: 1, display: "flex", flexDirection: "column",
-              alignItems: "center", gap: 4, cursor: "pointer",
-            }}>
-              {t.icon}
-              <span style={{
-                fontSize: 10, fontWeight: t.active ? 600 : 400,
-                color: t.active ? T.warning : "rgba(255,255,255,0.35)",
-              }}>{t.label}</span>
+            {
+              label: "Home",
+              active: true,
+              icon: (
+                <svg width="21" height="21" viewBox="0 0 24 24" fill={WALLET.navActive} stroke={WALLET.navActive} strokeWidth="1.5">
+                  <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z" />
+                </svg>
+              ),
+            },
+            {
+              label: "Swap",
+              active: false,
+              icon: (
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke={WALLET.inactiveIcon} strokeWidth="1.5" strokeLinecap="round">
+                  <polyline points="17 1 21 5 17 9" />
+                  <path d="M3 11V9a4 4 0 0 1 4-4h14" />
+                  <polyline points="7 23 3 19 7 15" />
+                  <path d="M21 13v2a4 4 0 0 1-4 4H3" />
+                </svg>
+              ),
+            },
+            {
+              label: "Earn",
+              active: false,
+              icon: (
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke={WALLET.inactiveIcon} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                  <polyline points="3 18 7 12 12 15 21 6" />
+                </svg>
+              ),
+            },
+            {
+              label: "Card",
+              active: false,
+              icon: (
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke={WALLET.inactiveIcon} strokeWidth="1.5" strokeLinecap="round">
+                  <rect x="2" y="5" width="20" height="14" rx="2" />
+                  <line x1="2" y1="10" x2="22" y2="10" />
+                </svg>
+              ),
+            },
+          ].map((t) => (
+            <div
+              key={t.label}
+              style={{
+                flex: 1,
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                gap: 4,
+                cursor: "pointer",
+              }}
+            >
+              <div
+                style={{
+                  position: "relative",
+                  width: 44,
+                  height: 44,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                {t.active && (
+                  <div
+                    aria-hidden
+                    style={{
+                      position: "absolute",
+                      inset: 2,
+                      borderRadius: "50%",
+                      background: "radial-gradient(circle at 50% 50%, rgba(251,146,60,0.42) 0%, rgba(251,146,60,0.08) 55%, transparent 72%)",
+                      boxShadow: "0 0 22px rgba(251,146,60,0.35)",
+                      pointerEvents: "none",
+                    }}
+                  />
+                )}
+                <div style={{ position: "relative", zIndex: 1 }}>{t.icon}</div>
+              </div>
+              <span
+                style={{
+                  fontSize: 10,
+                  fontWeight: t.active ? 600 : 400,
+                  color: t.active ? WALLET.navActive : WALLET.inactiveIcon,
+                }}
+              >
+                {t.label}
+              </span>
             </div>
           ))}
         </div>
@@ -1554,7 +2106,7 @@ export default function App() {
         </div>
 
         {/* Tabs */}
-        <div style={s.tabs}>
+        <div className="hub-tabs-strip" style={s.tabs}>
           {TAB_ITEMS.map((t) => (
             <button key={t.key} style={s.tab(tab === t.key)} onClick={() => setTab(t.key)}>
               <span style={s.tabIcon}>{t.icon}</span>
@@ -1572,6 +2124,9 @@ export default function App() {
           {tab === "loot" && <LootTab user={user} onOpenLoot={() => setLootOpen(true)} />}
           {tab === "achieve" && <AchieveTab onOpenGame={setHubGame} />}
           {tab === "streak" && <StreakTab user={user} />}
+          {tab === "news" && <NewsTab />}
+          {tab === "community" && <CommunityTab />}
+          {tab === "education" && <EducationTab />}
         </div>
       </div>
 
@@ -1675,6 +2230,25 @@ export default function App() {
         @keyframes bounceRight {
           0%, 100% { transform: translateX(0); }
           50% { transform: translateX(4px); }
+        }
+        .hub-tabs-strip {
+          scrollbar-width: thin;
+          scrollbar-color: rgba(168, 85, 247, 0.5) rgba(22, 22, 31, 0.95);
+          -ms-overflow-style: auto;
+        }
+        .hub-tabs-strip::-webkit-scrollbar {
+          height: 4px;
+        }
+        .hub-tabs-strip::-webkit-scrollbar-track {
+          background: rgba(22, 22, 31, 0.95);
+          border-radius: 4px;
+        }
+        .hub-tabs-strip::-webkit-scrollbar-thumb {
+          background: rgba(168, 85, 247, 0.45);
+          border-radius: 4px;
+        }
+        .hub-tabs-strip::-webkit-scrollbar-thumb:hover {
+          background: rgba(168, 85, 247, 0.65);
         }
       `}</style>
     </div>

@@ -74,7 +74,7 @@ const KNOWLEDGE = [
 const MAX_LEVEL = 8;
 
 /** Floor 1 only: fewer chests + smaller map so live demos finish quickly. Floors 2+ unchanged. */
-const FLOOR1_CHESTS_REQUIRED = 4;
+const FLOOR1_CHESTS_REQUIRED = 2;
 const FULL_FLOOR_CHESTS = 10;
 
 function getChestsRequired(floor) {
@@ -181,7 +181,7 @@ function generateMap(floor) {
   const rooms = [];
   const attempts = 80;
   const minSize = 4, maxSize = 7;
-  const maxRooms = floor === 1 ? 5 : 8;
+  const maxRooms = floor === 1 ? 4 : 8;
 
   for (let i = 0; i < attempts && rooms.length < maxRooms; i++) {
     const w = minSize + Math.floor(Math.random() * (maxSize - minSize));
@@ -233,6 +233,29 @@ function placeBossArena(mapData) {
 // ─── ENTITY HELPERS ───────────────────────────────────────
 function spawnEnemies(rooms, floor) {
   const enemies = [];
+  /** Floor 1 demo: one fast-to-kill "Phantom" (darkMage) — no extra skeletons. */
+  if (floor === 1) {
+    const room = rooms.length > 2 ? rooms[1] : rooms[0];
+    if (!room) return enemies;
+    const fMult = 0.45;
+    const hp = Math.max(10, Math.floor((18 + floor * 5) * fMult));
+    const atk = Math.max(2, Math.floor((6 + floor * 3) * fMult));
+    enemies.push({
+      id: "e_phantom",
+      type: "darkMage",
+      x: (room.x + 1 + Math.random() * (room.w - 2)) * TILE,
+      y: (room.y + 1 + Math.random() * (room.h - 2)) * TILE,
+      hp,
+      atk,
+      speed: 1.0 + floor * 0.1,
+      range: 150 + floor * 10,
+      maxHp: hp,
+      lastAtk: 0,
+      hit: 0,
+      dir: 0,
+    });
+    return enemies;
+  }
   const types = floor <= 1 ? ["skeleton"] : floor <= 2 ? ["skeleton", "phisher"] : ["skeleton", "darkMage", "phisher"];
   for (let i = 1; i < rooms.length - 1; i++) {
     const room = rooms[i];
@@ -315,9 +338,9 @@ function spawnBoss(room, floor) {
     bossColor: bossInfo.color,
     x: room.cx * TILE,
     y: room.cy * TILE,
-    hp: isFirst ? 120 : 180 + floor * 130,
-    maxHp: isFirst ? 120 : 180 + floor * 130,
-    atk: isFirst ? 6 : 10 + floor * 5,
+    hp: isFirst ? 70 : 180 + floor * 130,
+    maxHp: isFirst ? 70 : 180 + floor * 130,
+    atk: isFirst ? 5 : 10 + floor * 5,
     speed: isFirst ? 1.2 : 1.6 + floor * 0.25,
     range: 60,
     lastAtk: 0,
